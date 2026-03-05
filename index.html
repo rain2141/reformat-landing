@@ -640,12 +640,10 @@
   </h1>
   <p class="hero-sub">Paste your content, choose your platforms. ReFormat instantly rewrites it for Twitter, LinkedIn, newsletters, TikTok captions, and more — in seconds.</p>
 
-  <div class="email-form" id="waitlist">
-    <input type="email" id="emailInput" placeholder="your@email.com" />
-    <button class="btn-primary" onclick="handleSignup()">Get Early Access</button>
+  <div style="margin-top: 44px;" id="waitlist">
+    <button class="btn-primary" onclick="handleSignup()" style="font-size:1rem; padding: 16px 40px;">Join Waitlist — It's Free →</button>
   </div>
   <p class="form-note">Free during beta · No credit card required</p>
-  <div class="success-msg" id="successMsg">🎉 You're on the list! We'll be in touch soon.</div>
 
   <!-- DEMO BOX -->
   <div class="demo-container">
@@ -823,10 +821,7 @@
   <div class="cta-box">
     <h2>Stop wasting hours on reformatting.</h2>
     <p>Join 340+ creators already on the waitlist. Early access is free.</p>
-    <div class="email-form" style="justify-content:center; margin-top: 0;">
-      <input type="email" id="emailInput2" placeholder="your@email.com" />
-      <button class="btn-primary" onclick="handleSignup2()">Join Waitlist</button>
-    </div>
+    <button class="btn-primary-full" onclick="handleSignup2()" style="max-width: 300px; margin: 0 auto; font-size: 1rem; padding: 16px;">Join Waitlist — It's Free →</button>
     <p class="form-note" style="margin-top: 12px;">Free during beta · No credit card required</p>
     <div class="success-msg" id="successMsg2">🎉 You're on the list! We'll be in touch soon.</div>
   </div>
@@ -840,31 +835,9 @@
 </footer>
 
 <script>
-  function handleSignup() {
-    const email = document.getElementById('emailInput').value;
-    if (!email || !email.includes('@')) {
-      document.getElementById('emailInput').style.borderColor = 'rgba(255,80,80,0.5)';
-      return;
-    }
-    document.getElementById('emailInput').style.borderColor = 'rgba(200,240,74,0.4)';
-    document.querySelector('.email-form').style.display = 'none';
-    document.querySelector('.form-note').style.display = 'none';
-    const msg = document.getElementById('successMsg');
-    msg.style.display = 'block';
-    // In production: send to your backend/Mailchimp/etc.
-    console.log('Email captured:', email);
-  }
-
-  function handleSignup2() {
-    const email = document.getElementById('emailInput2').value;
-    if (!email || !email.includes('@')) {
-      document.getElementById('emailInput2').style.borderColor = 'rgba(255,80,80,0.5)';
-      return;
-    }
-    const msg = document.getElementById('successMsg2');
-    msg.style.display = 'block';
-    console.log('Email captured:', email);
-  }
+  const TALLY_URL = 'https://tally.so/r/pbLa8B';
+  function handleSignup() { window.open(TALLY_URL, '_blank'); }
+  function handleSignup2() { window.open(TALLY_URL, '_blank'); }
 
   // Smooth scroll for anchor links
   document.querySelectorAll('a[href^="#"]').forEach(a => {
