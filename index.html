@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ReFormat — One Click. Every Platform.</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --border: rgba(255,255,255,0.07);
+      --accent: #c8f04a;
+      --accent2: #4af0b8;
+      --text: #f0f0f0;
+      --muted: #888;
+      --card: #14141e;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    /* GLOW BLOBS */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.12;
+    }
+    .blob-1 { width: 600px; height: 600px; background: var(--accent); top: -200px; right: -100px; }
+    .blob-2 { width: 500px; height: 500px; background: var(--accent2); bottom: 100px; left: -150px; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 60px;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      background: rgba(10,10,15,0.7);
+      z-index: 100;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: -0.02em;
+    }
+    .logo span { color: var(--accent); }
+
+    .nav-cta {
+      background: var(--accent);
+      color: #0a0a0f;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 10px 22px;
+      border-radius: 100px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(200,240,74,0.3); }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 140px 24px 80px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(200,240,74,0.08);
+      border: 1px solid rgba(200,240,74,0.2);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 100px;
+      margin-bottom: 36px;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+    .badge::before { content: '●'; font-size: 0.5rem; animation: pulse 2s infinite; }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      max-width: 900px;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+
+    h1 .line2 {
+      display: block;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--muted);
+      max-width: 540px;
+      margin: 24px auto 0;
+      font-weight: 300;
+      animation: fadeUp 0.7s 0.4s ease both;
+    }
+
+    /* EMAIL FORM */
+    .email-form {
+      display: flex;
+      gap: 10px;
+      margin-top: 44px;
+      animation: fadeUp 0.7s 0.5s ease both;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .email-form input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      padding: 14px 22px;
+      border-radius: 100px;
+      outline: none;
+      width: 300px;
+      transition: border-color 0.2s;
+    }
+    .email-form input::placeholder { color: var(--muted); }
+    .email-form input:focus { border-color: rgba(200,240,74,0.4); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0a0a0f;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 14px 30px;
+      border-radius: 100px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(200,240,74,0.35); }
+
+    .form-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 14px;
+      animation: fadeUp 0.7s 0.6s ease both;
+    }
+
+    /* DEMO VISUAL */
+    .demo-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 860px;
+      margin: 70px auto 0;
+      animation: fadeUp 0.8s 0.7s ease both;
+    }
+
+    .demo-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+    }
+
+    .demo-bar {
+      background: var(--surface);
+      padding: 14px 20px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #ffbd2e; }
+    .dot-g { background: #28c840; }
+
+    .demo-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+
+    .demo-panel {
+      padding: 28px;
+    }
+    .demo-panel:first-child { border-right: 1px solid var(--border); }
+
+    .demo-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .demo-text {
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: #ccc;
+    }
+
+    .demo-output { display: flex; flex-direction: column; gap: 12px; }
+
+    .output-chip {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      color: #bbb;
+      line-height: 1.5;
+    }
+
+    .chip-icon {
+      font-size: 1rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .chip-platform {
+      font-weight: 600;
+      color: var(--accent);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .arrow-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      color: var(--accent);
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--card);
+      border: 1px solid rgba(200,240,74,0.3);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      z-index: 2;
+    }
+
+    /* SOCIAL PROOF */
+    .social-proof {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 20px 24px 0;
+      animation: fadeUp 0.7s 0.9s ease both;
+    }
+    .avatars {
+      display: inline-flex;
+      margin-bottom: 10px;
+    }
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      margin-left: -10px;
+      font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface);
+    }
+    .avatars .avatar:first-child { margin-left: 0; }
+    .social-text { font-size: 0.85rem; color: var(--muted); }
+    .social-text strong { color: var(--text); }
+
+    /* FEATURES */
+    .section {
+      position: relative; z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 120px 24px;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 4vw, 3rem);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      max-width: 600px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 60px;
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .feature-card:hover {
+      border-color: rgba(200,240,74,0.2);
+      transform: translateY(-4px);
+    }
+
+    .feature-icon {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .feature-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+
+    .feature-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* PLATFORMS */
+    .platforms {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 60px;
+    }
+
+    .platform-tag {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 10px 20px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.2s;
+    }
+    .platform-tag:hover { border-color: rgba(200,240,74,0.3); }
+
+    /* PRICING */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 60px;
+    }
+
+    .pricing-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 32px;
+      position: relative;
+      transition: transform 0.3s;
+    }
+    .pricing-card:hover { transform: translateY(-4px); }
+
+    .pricing-card.featured {
+      border-color: rgba(200,240,74,0.3);
+      background: linear-gradient(160deg, rgba(200,240,74,0.05) 0%, var(--card) 60%);
+    }
+
+    .featured-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #0a0a0f;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 100px;
+    }
+
+    .plan-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .plan-price {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 3rem;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .plan-price span { font-size: 1rem; font-weight: 400; color: var(--muted); }
+
+    .plan-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 10px 0 28px;
+    }
+
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+    .plan-features li {
+      font-size: 0.88rem;
+      color: #ccc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .plan-features li::before { content: '✓'; color: var(--accent); font-weight: 700; }
+
+    .btn-outline {
+      display: block;
+      text-align: center;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 13px;
+      border-radius: 100px;
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+      cursor: pointer;
+      background: transparent;
+      width: 100%;
+    }
+    .btn-outline:hover { border-color: var(--accent); background: rgba(200,240,74,0.05); }
+
+    .btn-primary-full {
+      display: block;
+      text-align: center;
+      background: var(--accent);
+      color: #0a0a0f;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 14px;
+      border-radius: 100px;
+      text-decoration: none;
+      transition: box-shadow 0.2s;
+      cursor: pointer;
+      border: none;
+      width: 100%;
+    }
+    .btn-primary-full:hover { box-shadow: 0 8px 30px rgba(200,240,74,0.3); }
+
+    /* CTA SECTION */
+    .cta-section {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 80px 24px 120px;
+    }
+
+    .cta-box {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid rgba(200,240,74,0.15);
+      border-radius: 32px;
+      padding: 64px 48px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-box::before {
+      content: '';
+      position: absolute;
+      top: -60px; left: 50%;
+      transform: translateX(-50%);
+      width: 300px; height: 200px;
+      background: var(--accent);
+      filter: blur(80px);
+      opacity: 0.08;
+    }
+
+    .cta-box h2 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .cta-box p { color: var(--muted); margin-bottom: 36px; font-size: 1rem; }
+
+    /* FOOTER */
+    footer {
+      position: relative; z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 40px 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* SUCCESS MESSAGE */
+    .success-msg {
+      display: none;
+      background: rgba(200,240,74,0.1);
+      border: 1px solid rgba(200,240,74,0.3);
+      color: var(--accent);
+      padding: 14px 24px;
+      border-radius: 100px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-top: 16px;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    /* DIVIDER */
+    .divider {
+      position: relative; z-index: 1;
+      border: none;
+      border-top: 1px solid var(--border);
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      nav { padding: 16px 24px; }
+      .features-grid, .pricing-grid { grid-template-columns: 1fr; }
+      .demo-content { grid-template-columns: 1fr; }
+      .demo-panel:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+      .arrow-center { display: none; }
+      footer { flex-direction: column; gap: 12px; text-align: center; padding: 32px 24px; }
+      .cta-box { padding: 40px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Re<span>Format</span></div>
+  <a href="#waitlist" class="nav-cta">Join Waitlist</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge">Now accepting early access</div>
+  <h1>
+    Write once.<br>
+    <span class="line2">Publish everywhere.</span>
+  </h1>
+  <p class="hero-sub">Paste your content, choose your platforms. ReFormat instantly rewrites it for Twitter, LinkedIn, newsletters, TikTok captions, and more — in seconds.</p>
+
+  <div class="email-form" id="waitlist">
+    <input type="email" id="emailInput" placeholder="your@email.com" />
+    <button class="btn-primary" onclick="handleSignup()">Get Early Access</button>
+  </div>
+  <p class="form-note">Free during beta · No credit card required</p>
+  <div class="success-msg" id="successMsg">🎉 You're on the list! We'll be in touch soon.</div>
+
+  <!-- DEMO BOX -->
+  <div class="demo-container">
+    <div class="demo-box">
+      <div class="demo-bar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+      </div>
+      <div class="demo-content" style="position:relative;">
+        <div class="demo-panel">
+          <div class="demo-label">📝 Your original content</div>
+          <div class="demo-text">
+            We just launched our new AI-powered analytics dashboard. It helps teams track key metrics in real time, reduce reporting time by 80%, and make faster decisions. After 6 months of development and feedback from 200+ beta users, we're finally live.
+          </div>
+        </div>
+        <div class="arrow-center">→</div>
+        <div class="demo-panel">
+          <div class="demo-label">✨ Reformatted for each platform</div>
+          <div class="demo-output">
+            <div class="output-chip">
+              <span class="chip-icon">𝕏</span>
+              <div>
+                <span class="chip-platform">Twitter / X</span>
+                We just shipped our AI analytics dashboard 🚀 80% less reporting time. Real-time metrics. Built with 200+ beta users. Go check it out →
+              </div>
+            </div>
+            <div class="output-chip">
+              <span class="chip-icon">in</span>
+              <div>
+                <span class="chip-platform">LinkedIn</span>
+                After 6 months of building, listening, and iterating with 200+ beta users — our AI analytics dashboard is live. Here's what we learned about shipping fast without sacrificing quality...
+              </div>
+            </div>
+            <div class="output-chip">
+              <span class="chip-icon">📧</span>
+              <div>
+                <span class="chip-platform">Newsletter</span>
+                Big news: our analytics dashboard just launched. This week I want to share why we built it, what surprised us, and what's coming next.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOCIAL PROOF -->
+  <div class="social-proof">
+    <div class="avatars">
+      <div class="avatar">😊</div>
+      <div class="avatar">🧑</div>
+      <div class="avatar">👩</div>
+      <div class="avatar">🧔</div>
+      <div class="avatar">👨</div>
+    </div>
+    <p class="social-text"><strong>340+ creators</strong> already on the waitlist</p>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- FEATURES -->
+<section class="section">
+  <div class="section-label">Why ReFormat</div>
+  <h2 class="section-title">Stop rewriting the same thing 5 times.</h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <span class="feature-icon">⚡</span>
+      <div class="feature-title">Instant transformation</div>
+      <p class="feature-desc">Paste any content and get platform-optimized versions in under 10 seconds. No prompting required.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🎯</span>
+      <div class="feature-title">Tone & voice preservation</div>
+      <p class="feature-desc">ReFormat learns your writing style and keeps it consistent across every platform — it sounds like you, not a robot.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📅</span>
+      <div class="feature-title">Schedule & publish</div>
+      <p class="feature-desc">Connect your accounts and publish directly from ReFormat. One workflow for your entire content operation.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📊</span>
+      <div class="feature-title">Performance analytics</div>
+      <p class="feature-desc">See which formats and platforms drive the most engagement. Double down on what works.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🔁</span>
+      <div class="feature-title">Repurpose old content</div>
+      <p class="feature-desc">Turn your best blog posts into a week of social content. Breathe new life into your archives automatically.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🌐</span>
+      <div class="feature-title">Multilingual support</div>
+      <p class="feature-desc">Reformat and translate simultaneously. Reach international audiences without a separate workflow.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- PLATFORMS -->
+<section class="section" style="padding-top: 80px; padding-bottom: 80px;">
+  <div class="section-label">Supported Platforms</div>
+  <h2 class="section-title">Every platform you publish on.</h2>
+  <div class="platforms">
+    <div class="platform-tag">𝕏 Twitter / X</div>
+    <div class="platform-tag">in LinkedIn</div>
+    <div class="platform-tag">📧 Newsletter</div>
+    <div class="platform-tag">▶ YouTube Description</div>
+    <div class="platform-tag">📸 Instagram Caption</div>
+    <div class="platform-tag">🎵 TikTok</div>
+    <div class="platform-tag">🧵 Threads</div>
+    <div class="platform-tag">📌 Pinterest</div>
+    <div class="platform-tag">👾 Reddit Post</div>
+    <div class="platform-tag">🌐 Blog Post</div>
+    <div class="platform-tag">💬 Slack/Discord</div>
+    <div class="platform-tag">+ More coming</div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- PRICING -->
+<section class="section">
+  <div class="section-label">Pricing</div>
+  <h2 class="section-title">Simple, transparent pricing.</h2>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price">$0 <span>/ mo</span></div>
+      <p class="plan-desc">Perfect for trying it out.</p>
+      <ul class="plan-features">
+        <li>20 reformats per month</li>
+        <li>3 platforms</li>
+        <li>Basic tone settings</li>
+        <li>Export to clipboard</li>
+      </ul>
+      <button class="btn-outline" onclick="handleSignup()">Get Started Free</button>
+    </div>
+    <div class="pricing-card featured">
+      <div class="featured-badge">Most Popular</div>
+      <div class="plan-name">Creator</div>
+      <div class="plan-price">$19 <span>/ mo</span></div>
+      <p class="plan-desc">For serious content creators.</p>
+      <ul class="plan-features">
+        <li>Unlimited reformats</li>
+        <li>All platforms</li>
+        <li>Voice & tone profiles</li>
+        <li>Schedule & publish</li>
+        <li>Analytics dashboard</li>
+        <li>Priority support</li>
+      </ul>
+      <button class="btn-primary-full" onclick="handleSignup()">Start Free Trial</button>
+    </div>
+    <div class="pricing-card">
+      <div class="plan-name">Team</div>
+      <div class="plan-price">$49 <span>/ mo</span></div>
+      <p class="plan-desc">For agencies and teams.</p>
+      <ul class="plan-features">
+        <li>Everything in Creator</li>
+        <li>5 team seats</li>
+        <li>Shared brand voice</li>
+        <li>Bulk processing</li>
+        <li>API access</li>
+      </ul>
+      <button class="btn-outline" onclick="handleSignup()">Contact Sales</button>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<div class="cta-section">
+  <div class="cta-box">
+    <h2>Stop wasting hours on reformatting.</h2>
+    <p>Join 340+ creators already on the waitlist. Early access is free.</p>
+    <div class="email-form" style="justify-content:center; margin-top: 0;">
+      <input type="email" id="emailInput2" placeholder="your@email.com" />
+      <button class="btn-primary" onclick="handleSignup2()">Join Waitlist</button>
+    </div>
+    <p class="form-note" style="margin-top: 12px;">Free during beta · No credit card required</p>
+    <div class="success-msg" id="successMsg2">🎉 You're on the list! We'll be in touch soon.</div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">Re<span>Format</span></div>
+  <div>© 2025 ReFormat. All rights reserved.</div>
+  <div>Made for creators, by creators.</div>
+</footer>
+
+<script>
+  function handleSignup() {
+    const email = document.getElementById('emailInput').value;
+    if (!email || !email.includes('@')) {
+      document.getElementById('emailInput').style.borderColor = 'rgba(255,80,80,0.5)';
+      return;
+    }
+    document.getElementById('emailInput').style.borderColor = 'rgba(200,240,74,0.4)';
+    document.querySelector('.email-form').style.display = 'none';
+    document.querySelector('.form-note').style.display = 'none';
+    const msg = document.getElementById('successMsg');
+    msg.style.display = 'block';
+    // In production: send to your backend/Mailchimp/etc.
+    console.log('Email captured:', email);
+  }
+
+  function handleSignup2() {
+    const email = document.getElementById('emailInput2').value;
+    if (!email || !email.includes('@')) {
+      document.getElementById('emailInput2').style.borderColor = 'rgba(255,80,80,0.5)';
+      return;
+    }
+    const msg = document.getElementById('successMsg2');
+    msg.style.display = 'block';
+    console.log('Email captured:', email);
+  }
+
+  // Smooth scroll for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
